@@ -66,8 +66,8 @@
   --shadow: #000000;
   /* Error text on light faces (stronger than --status-err for contrast) */
   --status-err-strong: #c62828;
-  /* Text on the warn yellow, readable in both themes */
-  --status-warn-fg: #000000;
+  /* Text on light accent fills (signal yellow, info blue, ok teal, warn yellow): dark in both themes */
+  --text-on-accent: #000000;
   --status-warn-stripe: #fff3b0;
   --text-placeholder: #8a8a8a;
   --icon-muted: #a0a0a0;
@@ -157,7 +157,7 @@
     --icon-muted: #8a8a8a;
     --led-idle: #5a5a5a;
     --bg-disabled: #2a2a2a;
-    --text-disabled: #8a8a8a;
+    --text-disabled: #9a9a9a;
     --backdrop: rgba(0, 0, 0, 0.65);
   }
 
@@ -271,6 +271,7 @@ summary:focus-visible {
 }
 
 .skip-link {
+  color: var(--text-on-accent);
   position: absolute;
   left: 8px;
   top: -80px;
@@ -359,6 +360,7 @@ summary:focus-visible {
 }
 .btn-neu.version-btn[data-channel="dev"] {
   background-color: var(--status-warn);
+  color: var(--text-on-accent);
 }
 .version-caret {
   font-size: 10px;
@@ -644,6 +646,7 @@ summary:focus-visible {
 .badge-mode {
   border-width: 2px;
   background: var(--status-warn);
+  color: var(--text-on-accent);
   font-weight: 800;
 }
 
@@ -724,10 +727,7 @@ summary:focus-visible {
   top: 2px !important;
 }
 
-.btn-neu:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
+
 
 /*
  * Colour roles (face at rest). Hover and press always turn the button black.
@@ -744,15 +744,19 @@ summary:focus-visible {
 }
 .btn-neu.btn-neu-signal {
   background-color: var(--signal);
+  color: var(--text-on-accent);
 }
 .btn-neu.btn-neu-ready {
   background-color: var(--status-ok);
+  color: var(--text-on-accent);
 }
 .btn-neu.btn-neu-info {
   background-color: var(--cat-info);
+  color: var(--text-on-accent);
 }
 .btn-neu.btn-neu-attention {
   background-color: var(--status-warn);
+  color: var(--text-on-accent);
 }
 .btn-neu.btn-neu-danger {
   background-color: var(--status-err);
@@ -760,6 +764,16 @@ summary:focus-visible {
 }
 .btn-neu-danger-text {
   color: var(--status-err-strong); /* darker red for readable text on the light face */
+}
+
+/* Disabled: grey face and grey text at full opacity — dimming the whole button with opacity
+   would also halve the text contrast. After the colour roles, so it wins over them. */
+.btn-neu:disabled,
+.btn-util:disabled {
+  background-color: var(--bg-disabled);
+  color: var(--text-disabled);
+  border-color: var(--border-light);
+  cursor: not-allowed;
 }
 
 /* Full-width buttons. Same height and type as every other button: they only differ in width. */
@@ -884,6 +898,7 @@ summary:focus-visible {
 }
 .btn-toggle[aria-pressed="true"] {
   background: var(--status-warn);
+  color: var(--text-on-accent);
   font-weight: 800;
   box-shadow: 0px 0px 0px var(--shadow);
   left: 1px;
@@ -1093,6 +1108,7 @@ summary:focus-visible {
 }
 .save-zone.settings-dirty {
   background-color: var(--status-warn);
+  color: var(--text-on-accent);
   border-color: var(--border);
 }
 .save-zone.settings-dirty .dirty-note {
@@ -1136,7 +1152,8 @@ summary:focus-visible {
   line-height: 1;
 }
 .form-check-neu input[type="checkbox"]:disabled {
-  opacity: 0.5;
+  background-color: var(--bg-disabled);
+  border-color: var(--border-light);
   cursor: wait;
 }
 .check-text {
@@ -1372,7 +1389,7 @@ input[type="range"]::-moz-range-thumb {
 }
 .status-led.state-2 {
   background-color: var(--status-warn);
-  color: var(--status-warn-fg);
+  color: var(--text-on-accent);
   background-image: repeating-linear-gradient(45deg, transparent, transparent 3px, var(--stripe-overlay) 3px, var(--stripe-overlay) 6px);
   background-size: 24px 24px;
   animation: progress-stripe 1.2s linear infinite;
@@ -1389,7 +1406,7 @@ input[type="range"]::-moz-range-thumb {
 }
 .status-led.state-warn {
   background-color: var(--status-warn);
-  color: var(--status-warn-fg);
+  color: var(--text-on-accent);
 }
 .status-led.state-warn::after {
   content: "!";
@@ -1645,6 +1662,11 @@ input[type="range"]::-moz-range-thumb {
 }
 .preview-frame.is-dragover {
   background: var(--signal);
+  color: var(--text-on-accent);
+}
+.preview-frame.is-dragover .preview-empty .icon,
+.preview-frame.is-dragover .preview-empty-title {
+  color: var(--text-on-accent);
 }
 
 .preview-empty {
@@ -1720,6 +1742,7 @@ input[type="range"]::-moz-range-thumb {
   gap: 8px;
   padding: 4px 10px;
   background: var(--status-warn);
+  color: var(--text-on-accent);
   border: 2px solid var(--border);
   box-shadow: 2px 2px 0px var(--shadow);
   font-family: var(--font-mono);
@@ -1770,7 +1793,9 @@ input[type="range"]::-moz-range-thumb {
   translate: 2px 2px;
 }
 .preview-action:disabled {
-  opacity: 0.5;
+  background-color: var(--bg-disabled);
+  color: var(--text-disabled);
+  border-color: var(--border-light);
   cursor: not-allowed;
 }
 @media (hover: hover) {
@@ -2238,7 +2263,7 @@ dialog.transfer::backdrop {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-primary);
+  color: var(--text-on-accent);
   font-family: var(--font-mono);
   font-size: 17px;
   font-weight: 800;
@@ -2329,6 +2354,7 @@ dialog.transfer::backdrop {
   padding: 3px var(--gutter);
   white-space: nowrap; /* always one line: the long text is shortened on phones */
   background-color: var(--status-warn);
+  color: var(--text-on-accent);
   border-bottom: 2px solid var(--border);
   font-family: var(--font-display);
   font-weight: 800;
