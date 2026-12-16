@@ -760,7 +760,7 @@ summary:focus-visible {
 }
 .btn-neu.btn-neu-danger {
   background-color: var(--status-err);
-  color: var(--text-inverted);
+  color: var(--text-on-accent);
 }
 .btn-neu-danger-text {
   color: var(--status-err-strong); /* darker red for readable text on the light face */
@@ -1404,7 +1404,7 @@ input[type="range"]::-moz-range-thumb {
 }
 .status-led.state-1 {
   background-color: var(--status-err);
-  color: var(--text-inverted);
+  color: var(--text-on-accent);
 }
 .status-led.state-1::after {
   content: "\2717";
@@ -1421,7 +1421,7 @@ input[type="range"]::-moz-range-thumb {
 }
 .status-led.state-3 {
   background-color: var(--status-ok);
-  color: var(--text-inverted);
+  color: var(--text-on-accent);
 }
 .status-led.state-3::after {
   content: "\2713";
@@ -2280,12 +2280,20 @@ dialog.transfer::backdrop {
   animation: move-stripes 1.1s linear infinite;
 }
 .hero-progress-pct {
+  /* solid chip, not bare text: the bar fill (teal / yellow stripes) runs underneath,
+     so the text needs its own face to stay readable in both themes */
   position: absolute;
   inset: 0;
+  margin: auto;
+  width: fit-content;
+  height: fit-content;
+  padding: 0 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-on-accent);
+  background: var(--bg);
+  border: 2px solid var(--border);
+  color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: 17px;
   font-weight: 800;
