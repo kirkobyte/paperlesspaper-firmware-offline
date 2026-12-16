@@ -775,6 +775,28 @@ summary:focus-visible {
   border-color: var(--border-light);
   cursor: not-allowed;
 }
+/* Semantic roles keep their hue when disabled: the fill is mixed towards the disabled face
+   (background only — text opacity stays 1) and the text stays dark on the light fills. */
+.btn-neu.btn-neu-signal:disabled {
+  background-color: color-mix(in srgb, var(--signal) 55%, var(--bg-disabled));
+  color: var(--text-on-accent);
+}
+.btn-neu.btn-neu-ready:disabled {
+  background-color: color-mix(in srgb, var(--status-ok) 55%, var(--bg-disabled));
+  color: var(--text-on-accent);
+}
+.btn-neu.btn-neu-info:disabled {
+  background-color: color-mix(in srgb, var(--cat-info) 55%, var(--bg-disabled));
+  color: var(--text-on-accent);
+}
+.btn-neu.btn-neu-attention:disabled {
+  background-color: color-mix(in srgb, var(--status-warn) 55%, var(--bg-disabled));
+  color: var(--text-on-accent);
+}
+.btn-neu.btn-neu-danger:disabled {
+  background-color: color-mix(in srgb, var(--status-err) 55%, var(--bg-disabled));
+  color: var(--text-on-accent);
+}
 
 /* Full-width buttons. Same height and type as every other button: they only differ in width. */
 .btn-hero,
