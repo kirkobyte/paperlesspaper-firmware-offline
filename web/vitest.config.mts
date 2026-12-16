@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { defineConfig } from "vitest/config";
 import { playwright } from "@vitest/browser-playwright";
 
@@ -12,6 +13,13 @@ const shared = {
     enabled: true,
     headless: true,
     instances: [{ browser: "chromium" as const, name: "chromium" }],
+    expect: {
+      toMatchScreenshot: {
+        // keep the custom name as-is instead of appending -<browser>-<platform>
+        resolveScreenshotPath: ({ arg, ext, root, screenshotDirectory, testFileDirectory, testFileName }) =>
+          resolve(root, testFileDirectory, screenshotDirectory, testFileName, `${arg}${ext}`),
+      },
+    },
   },
 };
 
