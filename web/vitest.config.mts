@@ -1,31 +1,49 @@
 import { defineConfig } from "vitest/config";
 import { playwright } from "@vitest/browser-playwright";
 
-// Visual regression tests: the component fixture page (test/components.html)
-// is screenshotted per section in a light and a dark chromium instance.
-// Baselines live in test/__image_snapshots__/; update with `npm run test:vrt:update`.
+// Visual regression tests, run as two projects so every test executes once per theme:
+// the browser context's colorScheme drives prefers-color-scheme in the page.
+//   light / dark project -> test/__screenshots__/<file>/<name>-<scheme>-*.png
+// theme.test.ts screenshots the built app, so run `npm run build` first (npm test does).
+// Update baselines with `npm run test:vrt:update`.
+const shared = {
+  include: ["test/**/*.test.ts"],
+  browser: {
+    enabled: true,
+    headless: true,
+    instances: [{ browser: "chromium" as const, name: "chromium" }],
+  },
+};
+
 export default defineConfig({
   test: {
-    include: ["test/**/*.test.ts"],
-    browser: {
-      enabled: true,
-      headless: true,
-      instances: [
-        {
-          browser: "chromium",
+    projects: [
+      {
+        test: {
+          ...shared,
           name: "light",
-          provider: playwright({
-            contextOptions: { colorScheme: "light", viewport: { width: 960, height: 1400 }, reducedMotion: "reduce" },
-          }),
+          browser: {
+            ...shared.browser,
+            instances: [{ browser: "chromium" as const, name: "chromium-light" }],
+            provider: playwright({
+              contextOptions: { colorScheme: "light", reducedMotion: "reduce" },
+            }),
+          },
         },
-        {
-          browser: "chromium",
+      },
+      {
+        test: {
+          ...shared,
           name: "dark",
-          provider: playwright({
-            contextOptions: { colorScheme: "dark", viewport: { width: 960, height: 1400 }, reducedMotion: "reduce" },
-          }),
+          browser: {
+            ...shared.browser,
+            instances: [{ browser: "chromium" as const, name: "chromium-dark" }],
+            provider: playwright({
+              contextOptions: { colorScheme: "dark", reducedMotion: "reduce" },
+            }),
+          },
         },
-      ],
-    },
+      },
+    ],
   },
 });
