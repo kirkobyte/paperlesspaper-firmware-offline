@@ -22,7 +22,7 @@ beforeAll(async () => {
 describe("component states", () => {
   for (const id of SECTIONS) {
     it(`renders ${id}`, async () => {
-      await expect(page.getByTestId(id)).toMatchScreenshot(`${SCHEME}-${id}.png`);
+      await expect(page.getByTestId(id)).toMatchScreenshot(`${id}-${SCHEME}.png`);
     });
   }
 });
