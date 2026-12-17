@@ -35,7 +35,7 @@
 /* ---------- Tokens ---------- */
 :root {
   --bg: #ffffff;
-  --bg-color: #ffffff;
+  --bg-color: var(--bg);
   --text-primary: #000000;
   --text-muted: #525252;
   --accent: #000000;
@@ -57,6 +57,25 @@
 
   --term-bg: #000000;
   --term-fg: #ffffff;
+  --term-scrollbar-thumb: #444444;
+  --term-scrollbar-track: #111111;
+
+  /* Text on dark surfaces (--text-primary, --btn-pressed, status colours) */
+  --text-inverted: #ffffff;
+  /* Hard offset shadows */
+  --shadow: #000000;
+  /* Error text on light faces (stronger than --status-err for contrast) */
+  --status-err-strong: #c62828;
+  /* Text on light accent fills (signal yellow, info blue, ok teal, warn yellow): dark in both themes */
+  --text-on-accent: #000000;
+  --status-warn-stripe: #fff3b0;
+  --text-placeholder: #8a8a8a;
+  --icon-muted: #a0a0a0;
+  --led-idle: #b5b5b5;
+  --bg-disabled: #e9ecef;
+  --text-disabled: #495057;
+  --stripe-overlay: rgba(0, 0, 0, 0.15);
+  --backdrop: rgba(0, 0, 0, 0.4);
 
   /* Page canvas: slightly off-white so the white boxes stand out */
   --canvas: #f4f4f0;
@@ -97,7 +116,57 @@
   --dur-sheet: 0.22s;
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
 
-  color-scheme: light;
+  /* default text color for the theme; components override where needed */
+  color: var(--text-primary);
+  color-scheme: light dark;
+}
+
+/* Dark theme: the same tokens, re-valued for a dark page. The terminal stays dark in both
+   themes, and the warn yellow keeps dark text, so those tokens are not repeated here. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121212;
+    --bg-color: #121212;
+    --text-primary: #f2f2f2;
+    --text-muted: #a3a3a3;
+    --accent: #f2f2f2;
+    --border: #f2f2f2;
+    --border-light: #3a3a3a;
+    --muted-bg: #1e1e1e;
+    --btn-face: #2a2a2a;
+    --btn-pressed: #e5e5e5;
+
+    --status-ok: #4fd1c5;
+    --status-err: #ff6b6b;
+
+    --tint-ok: #0e3a36;
+    --tint-warn: #3a3212;
+    --tint-err: #3d1c1c;
+    --tint-info: #123043;
+
+    --canvas: #0d0d0d;
+
+    --cat-info: #7cc8f8;
+    --band-neutral: #2a2a2a;
+    --band-ok: #14423c;
+    --band-info: #173a4d;
+    --band-warn: #4d4212;
+    --band-err: #4d2222;
+
+    --text-inverted: #121212;
+    --status-err-strong: #ff8a80;
+    --text-placeholder: #737373;
+    --icon-muted: #8a8a8a;
+    --led-idle: #5a5a5a;
+    --bg-disabled: #2a2a2a;
+    --text-disabled: #9a9a9a;
+    --backdrop: rgba(0, 0, 0, 0.65);
+  }
+
+  /* the select arrow is baked into a data URI, so it needs its own dark variant */
+  .neu-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23f2f2f2' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E");
+  }
 }
 
 /* ---------- Reset / base ---------- */
@@ -126,7 +195,6 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   background-color: var(--canvas);
-  color: var(--text-primary);
   font-family: var(--font-body);
   font-size: 14px;
   line-height: 1.5;
@@ -144,11 +212,10 @@ h4 {
   text-transform: uppercase;
   letter-spacing: 0.5px;
   line-height: 1.25;
-  color: var(--text-primary);
 }
 
 a {
-  color: var(--text-primary);
+  color: var(--text-primary); /* explicit: links inside tinted text (errors, warnings) stay primary */
   font-weight: 700;
   text-decoration: underline;
   text-decoration-thickness: 2px;
@@ -204,6 +271,7 @@ summary:focus-visible {
 }
 
 .skip-link {
+  color: var(--text-on-accent);
   position: absolute;
   left: 8px;
   top: -80px;
@@ -292,6 +360,7 @@ summary:focus-visible {
 }
 .btn-neu.version-btn[data-channel="dev"] {
   background-color: var(--status-warn);
+  color: var(--text-on-accent);
 }
 .version-caret {
   font-size: 10px;
@@ -336,17 +405,17 @@ summary:focus-visible {
 }
 .nav-btn[aria-current="page"] {
   background: var(--text-primary);
-  color: #ffffff;
+  color: var(--text-inverted);
 }
 .nav-btn:active {
   background: var(--btn-pressed);
-  color: #ffffff;
+  color: var(--text-inverted);
 }
 .nav-btn:focus-visible {
   outline-offset: -5px;
 }
 .nav-btn[aria-current="page"]:focus-visible {
-  outline-color: #ffffff;
+  outline-color: var(--text-inverted);
 }
 
 /* ---------- Device strip (telemetry chips) ---------- */
@@ -374,9 +443,9 @@ summary:focus-visible {
   gap: 8px;
   flex-shrink: 0;
   padding: 4px 10px;
-  background: #ffffff;
+  background: var(--bg);
   border: 2px solid var(--border);
-  box-shadow: 2px 2px 0px #000000;
+  box-shadow: 2px 2px 0px var(--shadow);
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 700;
@@ -561,7 +630,7 @@ summary:focus-visible {
   background: var(--band-warn);
 }
 .card-head .badge {
-  background: #ffffff; /* readable on every band colour */
+  background: var(--bg); /* readable on every band colour */
   font-size: 11px;
   padding: 2px 6px;
 }
@@ -577,6 +646,7 @@ summary:focus-visible {
 .badge-mode {
   border-width: 2px;
   background: var(--status-warn);
+  color: var(--text-on-accent);
   font-weight: 800;
 }
 
@@ -602,7 +672,7 @@ summary:focus-visible {
   text-decoration: none;
   cursor: pointer;
   transition: all var(--dur-press) ease-out;
-  box-shadow: 4px 4px 0px #000000;
+  box-shadow: 4px 4px 0px var(--shadow);
   left: -2px;
   top: -2px;
 }
@@ -642,8 +712,8 @@ summary:focus-visible {
 @media (hover: hover) {
   .btn-neu:not(:disabled):hover {
     background-color: var(--text-primary) !important;
-    color: #ffffff !important;
-    box-shadow: 2px 2px 0px #000000 !important;
+    color: var(--text-inverted) !important;
+    box-shadow: 2px 2px 0px var(--shadow) !important;
     left: -1px !important;
     top: -1px !important;
   }
@@ -651,16 +721,13 @@ summary:focus-visible {
 
 .btn-neu:not(:disabled):active {
   background-color: var(--btn-pressed) !important;
-  color: #ffffff !important;
-  box-shadow: 0px 0px 0px #000000 !important;
+  color: var(--text-inverted) !important;
+  box-shadow: 0px 0px 0px var(--shadow) !important;
   left: 2px !important;
   top: 2px !important;
 }
 
-.btn-neu:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
+
 
 /*
  * Colour roles (face at rest). Hover and press always turn the button black.
@@ -673,26 +740,62 @@ summary:focus-visible {
  * Doubled class selectors so the roles also win over the size tiers below (.btn-util).
  */
 .btn-neu.btn-neu-primary {
-  background-color: #ffffff;
+  background-color: var(--bg);
 }
 .btn-neu.btn-neu-signal {
   background-color: var(--signal);
+  color: var(--text-on-accent);
 }
 .btn-neu.btn-neu-ready {
   background-color: var(--status-ok);
+  color: var(--text-on-accent);
 }
 .btn-neu.btn-neu-info {
   background-color: var(--cat-info);
+  color: var(--text-on-accent);
 }
 .btn-neu.btn-neu-attention {
   background-color: var(--status-warn);
+  color: var(--text-on-accent);
 }
 .btn-neu.btn-neu-danger {
   background-color: var(--status-err);
-  color: #ffffff;
+  color: var(--text-on-accent);
 }
 .btn-neu-danger-text {
-  color: #c62828; /* darker red for readable text on the light face */
+  color: var(--status-err-strong); /* darker red for readable text on the light face */
+}
+
+/* Disabled: grey face and grey text at full opacity — dimming the whole button with opacity
+   would also halve the text contrast. After the colour roles, so it wins over them. */
+.btn-neu:disabled,
+.btn-util:disabled {
+  background-color: var(--bg-disabled);
+  color: var(--text-disabled);
+  border-color: var(--border-light);
+  cursor: not-allowed;
+}
+/* Semantic roles keep their hue when disabled: the fill is mixed towards the disabled face
+   (background only — text opacity stays 1) and the text stays dark on the light fills. */
+.btn-neu.btn-neu-signal:disabled {
+  background-color: color-mix(in srgb, var(--signal) 55%, var(--bg-disabled));
+  color: var(--text-on-accent);
+}
+.btn-neu.btn-neu-ready:disabled {
+  background-color: color-mix(in srgb, var(--status-ok) 55%, var(--bg-disabled));
+  color: var(--text-on-accent);
+}
+.btn-neu.btn-neu-info:disabled {
+  background-color: color-mix(in srgb, var(--cat-info) 55%, var(--bg-disabled));
+  color: var(--text-on-accent);
+}
+.btn-neu.btn-neu-attention:disabled {
+  background-color: color-mix(in srgb, var(--status-warn) 55%, var(--bg-disabled));
+  color: var(--text-on-accent);
+}
+.btn-neu.btn-neu-danger:disabled {
+  background-color: color-mix(in srgb, var(--status-err) 55%, var(--bg-disabled));
+  color: var(--text-on-accent);
 }
 
 /* Full-width buttons. Same height and type as every other button: they only differ in width. */
@@ -713,13 +816,13 @@ summary:focus-visible {
   font-size: 13px;
   letter-spacing: 0.5px;
   background-color: var(--muted-bg);
-  box-shadow: 2px 2px 0px #000000;
+  box-shadow: 2px 2px 0px var(--shadow);
   left: -1px;
   top: -1px;
 }
 @media (hover: hover) {
   .btn-util:not(:disabled):hover {
-    box-shadow: 1px 1px 0px #000000 !important;
+    box-shadow: 1px 1px 0px var(--shadow) !important;
     left: 0px !important;
     top: 0px !important;
   }
@@ -808,17 +911,18 @@ summary:focus-visible {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  background: #ffffff;
+  background: var(--bg);
   border: 2px solid var(--border);
-  box-shadow: 2px 2px 0px #000000;
+  box-shadow: 2px 2px 0px var(--shadow);
   left: -1px;
   top: -1px;
   transition: all var(--dur-press) ease-out;
 }
 .btn-toggle[aria-pressed="true"] {
   background: var(--status-warn);
+  color: var(--text-on-accent);
   font-weight: 800;
-  box-shadow: 0px 0px 0px #000000;
+  box-shadow: 0px 0px 0px var(--shadow);
   left: 1px;
   top: 1px;
 }
@@ -846,15 +950,15 @@ summary:focus-visible {
   line-height: 1.2;
   background: var(--muted-bg);
   border: 2px solid var(--border);
-  box-shadow: 2px 2px 0px #000000;
+  box-shadow: 2px 2px 0px var(--shadow);
   left: -1px;
   top: -1px;
   transition: all var(--dur-press) ease-out;
 }
 .seg-btn[aria-pressed="true"] {
-  background: #000000;
-  color: #ffffff;
-  box-shadow: 0px 0px 0px #000000;
+  background: var(--text-primary);
+  color: var(--text-inverted);
+  box-shadow: 0px 0px 0px var(--shadow);
   left: 1px;
   top: 1px;
 }
@@ -874,8 +978,8 @@ summary:focus-visible {
 }
 .icon-btn:active,
 .icon-btn[aria-pressed="true"] {
-  background: #000000;
-  color: #ffffff;
+  background: var(--text-primary);
+  color: var(--text-inverted);
 }
 
 /* ---------- Forms ---------- */
@@ -908,7 +1012,6 @@ summary:focus-visible {
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.3px;
-  color: var(--text-primary);
 }
 .form-label .optional {
   font-weight: 700;
@@ -933,7 +1036,7 @@ summary:focus-visible {
   appearance: none;
 }
 .neu-input::placeholder {
-  color: #8a8a8a;
+  color: var(--text-placeholder);
   font-weight: 500;
 }
 .neu-input:focus,
@@ -959,8 +1062,8 @@ summary:focus-visible {
 }
 .neu-select:disabled,
 .neu-input:disabled {
-  background-color: #e9ecef;
-  color: #495057;
+  background-color: var(--bg-disabled);
+  color: var(--text-disabled);
   cursor: not-allowed;
   opacity: 1;
 }
@@ -994,14 +1097,14 @@ summary:focus-visible {
 .field-error {
   font-size: 12px;
   font-weight: 700;
-  color: #c62828;
+  color: var(--status-err-strong);
 }
 .field-note {
   font-size: 12px;
   font-weight: 600;
 }
 .field-note[data-tone="err"] {
-  color: #c62828;
+  color: var(--status-err-strong);
 }
 
 /* Unsaved changes: the save area turns amber */
@@ -1026,13 +1129,14 @@ summary:focus-visible {
 }
 .save-zone.settings-dirty {
   background-color: var(--status-warn);
+  color: var(--text-on-accent);
   border-color: var(--border);
 }
 .save-zone.settings-dirty .dirty-note {
   display: block;
 }
 .save-zone.settings-dirty .btn-neu {
-  background-color: #ffffff;
+  background-color: var(--bg);
 }
 
 /* Checkbox */
@@ -1049,7 +1153,7 @@ summary:focus-visible {
   width: 28px;
   height: 28px;
   flex-shrink: 0;
-  background-color: #ffffff;
+  background-color: var(--bg);
   border: 2px solid var(--border);
   display: flex;
   align-items: center;
@@ -1058,18 +1162,19 @@ summary:focus-visible {
   transition: background-color var(--dur-press) ease;
 }
 .form-check-neu input[type="checkbox"]:checked {
-  background-color: #000000;
+  background-color: var(--text-primary);
 }
 .form-check-neu input[type="checkbox"]:checked::after {
   content: "\2713";
-  color: #ffffff;
+  color: var(--text-inverted);
   font-family: var(--font-mono);
   font-weight: 800;
   font-size: 18px;
   line-height: 1;
 }
 .form-check-neu input[type="checkbox"]:disabled {
-  opacity: 0.5;
+  background-color: var(--bg-disabled);
+  border-color: var(--border-light);
   cursor: wait;
 }
 .check-text {
@@ -1092,7 +1197,7 @@ summary:focus-visible {
   color: var(--text-muted);
 }
 .check-desc.is-warn {
-  color: #000000;
+  color: var(--text-primary);
   font-weight: 700;
 }
 
@@ -1139,8 +1244,8 @@ input[type="range"]::-webkit-slider-thumb {
   width: 16px;
   height: 24px;
   margin-top: -10px;
-  background: #000000;
-  border: 1px solid #000000;
+  background: var(--text-primary);
+  border: 1px solid var(--border);
 }
 input[type="range"]::-moz-range-track {
   box-sizing: border-box;
@@ -1152,8 +1257,8 @@ input[type="range"]::-moz-range-thumb {
   box-sizing: border-box;
   width: 16px;
   height: 24px;
-  background: #000000;
-  border: 1px solid #000000;
+  background: var(--text-primary);
+  border: 1px solid var(--border);
 }
 
 /* Palette swatches */
@@ -1230,7 +1335,7 @@ input[type="range"]::-moz-range-thumb {
 @media (hover: hover) {
   .collapsible-head:hover {
     background: var(--text-primary);
-    color: #ffffff;
+    color: var(--text-inverted);
   }
 }
 .collapsible-head:focus-visible {
@@ -1290,23 +1395,23 @@ input[type="range"]::-moz-range-thumb {
 }
 .status-led.state-0 {
   background-color: var(--bg);
-  border-color: #b5b5b5;
-  color: #b5b5b5;
+  border-color: var(--led-idle);
+  color: var(--led-idle);
 }
 .status-led.state-0::after {
   content: "\2013"; /* idle dash: keeps the empty LED from looking like a checkbox */
 }
 .status-led.state-1 {
   background-color: var(--status-err);
-  color: #ffffff;
+  color: var(--text-on-accent);
 }
 .status-led.state-1::after {
   content: "\2717";
 }
 .status-led.state-2 {
   background-color: var(--status-warn);
-  color: #000000;
-  background-image: repeating-linear-gradient(45deg, transparent, transparent 3px, rgba(0, 0, 0, 0.15) 3px, rgba(0, 0, 0, 0.15) 6px);
+  color: var(--text-on-accent);
+  background-image: repeating-linear-gradient(45deg, transparent, transparent 3px, var(--stripe-overlay) 3px, var(--stripe-overlay) 6px);
   background-size: 24px 24px;
   animation: progress-stripe 1.2s linear infinite;
 }
@@ -1315,14 +1420,14 @@ input[type="range"]::-moz-range-thumb {
 }
 .status-led.state-3 {
   background-color: var(--status-ok);
-  color: #ffffff;
+  color: var(--text-on-accent);
 }
 .status-led.state-3::after {
   content: "\2713";
 }
 .status-led.state-warn {
   background-color: var(--status-warn);
-  color: #000000;
+  color: var(--text-on-accent);
 }
 .status-led.state-warn::after {
   content: "!";
@@ -1332,7 +1437,7 @@ input[type="range"]::-moz-range-thumb {
   height: 72px;
   border-width: 4px;
   font-size: 44px;
-  box-shadow: 6px 6px 0px #000000;
+  box-shadow: 6px 6px 0px var(--shadow);
 }
 
 @keyframes progress-stripe {
@@ -1481,7 +1586,7 @@ input[type="range"]::-moz-range-thumb {
   min-height: 48px;
   padding: 8px 14px;
   border-bottom: 2px solid var(--border-light);
-  background: #ffffff;
+  background: var(--bg);
   font-family: var(--font-mono);
   font-size: 14px;
   font-weight: 700;
@@ -1498,8 +1603,8 @@ input[type="range"]::-moz-range-thumb {
 }
 .wifi-item:active,
 .wifi-item.is-selected {
-  background: #000000;
-  color: #ffffff;
+  background: var(--text-primary);
+  color: var(--text-inverted);
 }
 .wifi-item:focus-visible {
   outline-offset: -3px;
@@ -1578,6 +1683,11 @@ input[type="range"]::-moz-range-thumb {
 }
 .preview-frame.is-dragover {
   background: var(--signal);
+  color: var(--text-on-accent);
+}
+.preview-frame.is-dragover .preview-empty .icon,
+.preview-frame.is-dragover .preview-empty-title {
+  color: var(--text-on-accent);
 }
 
 .preview-empty {
@@ -1596,7 +1706,7 @@ input[type="range"]::-moz-range-thumb {
 .preview-empty .icon {
   width: 48px;
   height: 48px;
-  color: #a0a0a0;
+  color: var(--icon-muted);
   margin-bottom: 6px;
 }
 .preview-empty-title {
@@ -1616,7 +1726,7 @@ input[type="range"]::-moz-range-thumb {
 .preview-stage {
   position: absolute;
   inset: 0;
-  background: #ffffff;
+  background: var(--bg);
 }
 .preview-stage canvas {
   position: absolute;
@@ -1653,8 +1763,9 @@ input[type="range"]::-moz-range-thumb {
   gap: 8px;
   padding: 4px 10px;
   background: var(--status-warn);
+  color: var(--text-on-accent);
   border: 2px solid var(--border);
-  box-shadow: 2px 2px 0px #000000;
+  box-shadow: 2px 2px 0px var(--shadow);
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 800;
@@ -1683,9 +1794,9 @@ input[type="range"]::-moz-range-thumb {
   justify-content: center;
   width: 44px;
   height: 44px;
-  background: #ffffff;
+  background: var(--bg);
   border: 2px solid var(--border);
-  box-shadow: 2px 2px 0px #000000;
+  box-shadow: 2px 2px 0px var(--shadow);
   font-family: var(--font-mono);
   font-size: 22px;
   font-weight: 800;
@@ -1698,18 +1809,20 @@ input[type="range"]::-moz-range-thumb {
 }
 .preview-action:not(:disabled):active {
   background: var(--btn-pressed);
-  color: #ffffff;
-  box-shadow: 0px 0px 0px #000000;
+  color: var(--text-inverted);
+  box-shadow: 0px 0px 0px var(--shadow);
   translate: 2px 2px;
 }
 .preview-action:disabled {
-  opacity: 0.5;
+  background-color: var(--bg-disabled);
+  color: var(--text-disabled);
+  border-color: var(--border-light);
   cursor: not-allowed;
 }
 @media (hover: hover) {
   .preview-action:not(:disabled):hover {
     background: var(--text-primary);
-    color: #ffffff;
+    color: var(--text-inverted);
   }
 }
 
@@ -1735,8 +1848,8 @@ input[type="range"]::-moz-range-thumb {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #000000;
-  color: #ffffff;
+  background: var(--text-primary);
+  color: var(--text-inverted);
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 800;
@@ -1813,7 +1926,7 @@ input[type="range"]::-moz-range-thumb {
 .terminal {
   background-color: var(--term-bg);
   color: var(--term-fg);
-  border: 2px solid #000000;
+  border: 2px solid var(--border);
   padding: 12px;
   font-family: var(--font-mono);
   font-size: 13px;
@@ -1824,7 +1937,7 @@ input[type="range"]::-moz-range-thumb {
   overscroll-behavior: contain;
   -webkit-user-select: text;
   user-select: text;
-  scrollbar-color: #444444 #111111;
+  scrollbar-color: var(--term-scrollbar-thumb) var(--term-scrollbar-track);
 }
 .terminal-serial {
   height: 240px;
@@ -1841,7 +1954,7 @@ input[type="range"]::-moz-range-thumb {
   margin: 0 auto;
   background: var(--bg);
   border: 2px solid var(--border);
-  box-shadow: 4px 4px 0px #000000;
+  box-shadow: 4px 4px 0px var(--shadow);
   animation: toast-in var(--dur) var(--ease-out);
 }
 .toast[data-level="ok"] {
@@ -1894,7 +2007,6 @@ input[type="range"]::-moz-range-thumb {
   background: none;
   font-size: 14px;
   font-weight: 800;
-  color: var(--text-primary);
 }
 .toast-progress {
   height: 6px;
@@ -1927,9 +2039,9 @@ input[type="range"]::-moz-range-thumb {
 }
 /* pressed in while the log is open */
 .btn-neu.log-btn[aria-expanded="true"] {
-  background-color: #000000;
-  color: #ffffff;
-  box-shadow: 0px 0px 0px #000000;
+  background-color: var(--text-primary);
+  color: var(--text-inverted);
+  box-shadow: 0px 0px 0px var(--shadow);
   left: 1px;
   top: 1px;
 }
@@ -1986,10 +2098,6 @@ input[type="range"]::-moz-range-thumb {
 }
 
 /* ---------- Dialogs ---------- */
-dialog {
-  color: var(--text-primary);
-}
-
 dialog.modal {
   /* phones: bottom sheet */
   width: 100%;
@@ -2009,7 +2117,7 @@ dialog.modal[open] {
   animation: sheet-in var(--dur-sheet) var(--ease-out);
 }
 dialog::backdrop {
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--backdrop);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   animation: scrim-in 0.15s ease-out;
@@ -2030,7 +2138,7 @@ dialog::backdrop {
   padding-bottom: 8px;
 }
 .modal-body h3.is-err {
-  color: #c62828;
+  color: var(--status-err-strong);
 }
 .modal-text {
   font-size: 14px;
@@ -2088,7 +2196,7 @@ dialog::backdrop {
   from {
     opacity: 0;
     transform: translate(8px, 8px);
-    box-shadow: 0px 0px 0px #000000;
+    box-shadow: 0px 0px 0px var(--shadow);
   }
 }
 
@@ -2128,7 +2236,7 @@ dialog.transfer::backdrop {
   letter-spacing: 1px;
 }
 .transfer-title.is-err {
-  color: #c62828;
+  color: var(--status-err-strong);
 }
 .transfer-sub {
   font-size: 15px;
@@ -2147,7 +2255,7 @@ dialog.transfer::backdrop {
 }
 .hero-progress-track {
   height: 36px;
-  background: #ffffff;
+  background: var(--bg);
   border: 3px solid var(--border);
   overflow: hidden;
 }
@@ -2161,16 +2269,24 @@ dialog.transfer::backdrop {
 .hero-progress-fill.indeterminate {
   width: 100% !important;
   border-right: none;
-  background: repeating-linear-gradient(-45deg, #ffd740, #ffd740 16px, #fff3b0 16px, #fff3b0 32px);
+  background: repeating-linear-gradient(-45deg, var(--status-warn), var(--status-warn) 16px, var(--status-warn-stripe) 16px, var(--status-warn-stripe) 32px);
   background-size: 45px 45px;
   animation: move-stripes 1.1s linear infinite;
 }
 .hero-progress-pct {
+  /* solid chip, not bare text: the bar fill (teal / yellow stripes) runs underneath,
+     so the text needs its own face to stay readable in both themes */
   position: absolute;
   inset: 0;
+  margin: auto;
+  width: fit-content;
+  height: fit-content;
+  padding: 0 8px;
   display: flex;
   align-items: center;
   justify-content: center;
+  background: var(--bg);
+  border: 2px solid var(--border);
   color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: 17px;
@@ -2215,7 +2331,7 @@ dialog.transfer::backdrop {
   gap: 8px;
   min-height: 110px;
   padding: 14px 8px;
-  background-color: #ffffff;
+  background-color: var(--bg);
   min-width: 0;
 }
 .choice-title {
@@ -2234,9 +2350,9 @@ dialog.transfer::backdrop {
 }
 /* the version in use: pressed in and inverted, like an active tab */
 .btn-choice[aria-pressed="true"] {
-  background-color: #000000;
-  color: #ffffff;
-  box-shadow: 0px 0px 0px #000000;
+  background-color: var(--text-primary);
+  color: var(--text-inverted);
+  box-shadow: 0px 0px 0px var(--shadow);
   left: 1px;
   top: 1px;
   cursor: default;
@@ -2262,6 +2378,7 @@ dialog.transfer::backdrop {
   padding: 3px var(--gutter);
   white-space: nowrap; /* always one line: the long text is shortened on phones */
   background-color: var(--status-warn);
+  color: var(--text-on-accent);
   border-bottom: 2px solid var(--border);
   font-family: var(--font-display);
   font-weight: 800;
@@ -2277,7 +2394,7 @@ dialog.transfer::backdrop {
   flex-shrink: 0;
   min-height: 32px;
   padding: 2px 12px;
-  background: #ffffff;
+  background: var(--bg);
   border: 2px solid var(--border);
   font-family: var(--font-display);
   font-weight: 800;
@@ -2290,12 +2407,12 @@ dialog.transfer::backdrop {
 }
 .env-banner-btn:active {
   background: var(--btn-pressed);
-  color: #ffffff;
+  color: var(--text-inverted);
 }
 @media (hover: hover) {
   .env-banner-btn:hover {
     background: var(--text-primary);
-    color: #ffffff;
+    color: var(--text-inverted);
   }
 }
 /* the sticky header is taller while the banner is shown */
@@ -2467,7 +2584,7 @@ dialog.transfer::backdrop {
   }
   .banner {
     border-width: 2px;
-    box-shadow: 3px 3px 0px #000000;
+    box-shadow: 3px 3px 0px var(--shadow);
     margin: 0 3px 3px 0;
   }
   .banner-warn,
@@ -2485,7 +2602,7 @@ dialog.transfer::backdrop {
     max-width: none;
     margin: auto;
     border-width: 4px;
-    box-shadow: 8px 8px 0px #000000;
+    box-shadow: 8px 8px 0px var(--shadow);
     overflow: visible;
   }
   dialog.modal.modal-wide {
@@ -2556,7 +2673,7 @@ dialog.transfer::backdrop {
     font-size: 13px;
     background: var(--muted-bg);
     border: 2px solid var(--border);
-    box-shadow: 2px 2px 0px #000000;
+    box-shadow: 2px 2px 0px var(--shadow);
     left: -1px;
     top: -1px;
     transition: all var(--dur-press) ease-out;
@@ -2569,7 +2686,7 @@ dialog.transfer::backdrop {
     height: 18px;
   }
   .nav-btn[aria-current="page"] {
-    box-shadow: 0px 0px 0px #000000;
+    box-shadow: 0px 0px 0px var(--shadow);
     left: 1px;
     top: 1px;
   }
@@ -2609,7 +2726,7 @@ dialog.transfer::backdrop {
 @media (hover: hover) and (min-width: 900px) {
   .nav-btn:hover {
     background: var(--text-primary);
-    color: #ffffff;
+    color: var(--text-inverted);
   }
 }
 
